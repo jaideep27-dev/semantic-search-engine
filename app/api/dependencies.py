@@ -6,6 +6,7 @@ from langchain.chat_models import BaseChatModel
 
 from app.database.vector.base import BaseVectorRepository
 from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama, OllamaEmbeddings
 from app.service.document_service import PdfLoader
 from app.core.config import embedding_settings, llm_settings
 from functools import lru_cache
@@ -15,9 +16,11 @@ from app.service.search_service import SearchService
 
 @lru_cache(maxsize=1)
 def get_llm() -> BaseChatModel:
-    return ChatGoogleGenerativeAI(
-        model=llm_settings.LLM_MODEL, api_key=llm_settings.LLM_API_KEY
-    )
+    if llm_settings.LLM_PROVIDER == "gemini":
+        return ChatGoogleGenerativeAI(
+            model=llm_settings.LLM_MODEL, api_key=llm_settings.LLM_API_KEY.get_secret_value()
+        )
+    return ChatOllama(model=llm_settings.LLM_MODEL, reasoning=False)
 
 
 ChatModelDep = Annotated[BaseChatModel, Depends(get_llm)]
@@ -25,11 +28,17 @@ ChatModelDep = Annotated[BaseChatModel, Depends(get_llm)]
 
 @lru_cache(maxsize=1)
 def get_embedding_model() -> Embeddings:
-    return GoogleGenerativeAIEmbeddings(
-        model=embedding_settings.EMBEDDING_MODEL,
-        output_dimensionality=embedding_settings.OUTPUT_DIMENSIONALITY,
-        api_key=embedding_settings.LLM_API_KEY,
-    )
+    if embedding_settings.EMBEDDING_MODEL_PROVIDER == "gemini":
+        return GoogleGenerativeAIEmbeddings(
+            model=embedding_settings.EMBEDDING_MODEL,
+            output_dimensionality=embedding_settings.OUTPUT_DIMENSIONALITY,
+            api_key=embedding_settings.LLM_API_KEY.get_secret_value(),
+        )
+    else:
+        return OllamaEmbeddings(
+            model=embedding_settings.EMBEDDING_MODEL,
+            dimensions=embedding_settings.OUTPUT_DIMENSIONALITY,
+        )
 
 
 def get_vector_store(request: Request) -> BaseVectorRepository:

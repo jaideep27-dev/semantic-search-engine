@@ -12,6 +12,7 @@ dependencies = [
     "fastapi[standard]==0.163.1",
     "langchain-community==0.4.2",
     "langchain[google-genai]==1.5.0",
+    "langchain-ollama==1.2.0",
     "langchain-pinecone==0.2.13",
     "python-multipart==0.0.34",
     "pinecone[asyncio]==7.3.0",

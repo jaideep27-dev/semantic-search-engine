@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
 
     vector_db = AsyncPineconeRepository(
         index_host=vector_store_settings.INDEX_HOST,
-        api_key=vector_store_settings.VECTOR_STORE_API_KEY,
+        api_key=vector_store_settings.VECTOR_STORE_API_KEY.get_secret_value(),
         embeddings=get_embedding_model(),
     )
     app.state.vector_db = vector_db
